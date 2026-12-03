@@ -1,0 +1,26 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { challenges } from "@/lib/catalog";
+import { GATES } from "@/lib/logic";
+import { summarizeProgress } from "@/lib/progress";
+import { useLearning } from "./progress-provider";
+import { Icon } from "./icons";
+export function ProgressPage() {
+  const { attempts, ready, user, configured, syncState, sync, signOut } = useLearning();
+  const [authError, setAuthError] = useState("");
+  const summary = summarizeProgress(attempts);
+  const completed = challenges.filter(challenge => summary[challenge.id]?.completed);
+  const retry = challenges.filter(challenge => summary[challenge.id] && !summary[challenge.id].lastCorrect);
+  const recent = attempts.slice().reverse().slice(0, 6);
+  return <><h1 className="sr-only">My Progress</h1>
+    <div className="stats-grid"><section className="stat-card"><span className="stat-icon"><Icon name="check" size={22}/></span><p>Challenges completed</p><strong>{ready ? completed.length : "—"}<span>/12</span></strong><progress value={completed.length} max={12} aria-label="Completed challenges"/></section><section className="stat-card"><span className="stat-icon"><Icon name="challenge" size={22}/></span><p>Total attempts</p><strong>{ready ? attempts.length : "—"}</strong></section><section className="stat-card"><span className="stat-icon"><Icon name="bulb" size={22}/></span><p>Needs review</p><strong>{ready ? retry.length : "—"}</strong><small>Challenges with an incorrect latest answer.</small></section></div>
+    <div className="progress-columns"><section className="panel topic-progress"><div className="panel-heading"><h2>Progress by topic</h2><Icon name="progress" size={19}/></div><p className="panel-subtitle">Completed activities across the five gates.</p>{GATES.map(topic => {
+      const group = challenges.filter(challenge => challenge.topic === topic), done = group.filter(challenge => summary[challenge.id]?.completed).length;
+      return <div className="topic-row" key={topic}><div><span className="topic-tag">{topic}</span><span>{done} of {group.length}</span></div><progress value={done} max={group.length} aria-label={topic + " challenges completed"}/></div>;
+    })}</section><section className="panel recent-activity"><div className="panel-heading"><h2>Recent activity</h2></div>{!ready ? <p className="empty-description">Loading your progress…</p> : recent.length ? <ul>{recent.map(attempt => <li key={attempt.id}><span className={"activity-result " + (attempt.correct ? "correct" : "retry")}><Icon name={attempt.correct ? "check" : "reset"} size={16}/></span><div><Link href={"/challenges/" + attempt.challengeId}>{challenges.find(challenge => challenge.id === attempt.challengeId)?.title}</Link><span>{attempt.correct ? "Correct answer" : "Incorrect answer"} · <time dateTime={attempt.createdAt}>{new Date(attempt.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time></span></div></li>)}</ul> : <div className="empty-state"><Icon name="challenge" size={32}/><h3>You haven’t tried a challenge yet.</h3><p>Complete a challenge and your learning activity will appear here.</p><Link className="button secondary" href="/challenges">Find a challenge</Link></div>}</section></div>
+    {retry.length > 0 && <section className="panel revisit-panel"><div className="panel-heading"><h2>Challenges to revisit</h2></div><div className="revisit-list">{retry.map(challenge => <Link href={"/challenges/" + challenge.id} key={challenge.id}><span className="topic-tag">{challenge.topic}</span><strong>{challenge.title}</strong><span className="text-link">Continue</span></Link>)}</div></section>}
+    {completed.length > 0 && <section className="panel revisit-panel"><div className="panel-heading"><h2>Completed challenges</h2></div><div className="revisit-list">{completed.map(challenge => <Link href={"/challenges/" + challenge.id} key={challenge.id}><span className="complete-icon"><Icon name="check" size={16}/></span><strong>{challenge.title}</strong><span className="text-link">Completed</span></Link>)}</div></section>}
+    <section className="account-card"><div className="account-icon"><Icon name="user" size={23}/></div><div><h2>{user ? "Account and saved progress" : "Where your progress is saved"}</h2><p>{user ? "Signed in as " + user.email + ". " + (syncState === "synced" ? "Your progress is synced across devices." : "Your progress is saved on this device until cloud sync succeeds.") : configured ? "You’re learning as a guest. Sign in to keep your progress across devices." : "You’re learning as a guest. Progress is saved in this browser on this device."}</p>{authError && <p className="form-error" role="alert">{authError}</p>}</div><div className="account-actions">{user ? <><button className="button secondary" disabled={syncState === "syncing"} onClick={() => void sync()}>{syncState === "syncing" ? "Syncing…" : "Save progress"}</button><button className="text-button" onClick={() => { setAuthError(""); void signOut().catch(() => setAuthError("Sign-out did not complete. Check your connection and try again.")); }}>Sign out</button></> : configured ? <Link className="button secondary" href="/sign-in">Sign in</Link> : <span className="device-label">Saved on this device</span>}</div></section>
+  </>;
+}

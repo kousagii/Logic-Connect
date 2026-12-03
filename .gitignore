@@ -1,0 +1,41 @@
+# Installed dependencies (restored with npm ci)
+node_modules/
+
+# Next.js, build outputs, hosting files, and caches
+.next/
+out/
+dist/
+build/
+.vercel/
+.netlify/
+.cache/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+
+# Environment files and local configuration
+.env*
+*.env
+*.local
+
+# Internal notes and Markdown documents; keep the public project README
+*.md
+*.markdown
+!/README.md
+
+# Local QA files and editor settings
+.qa/
+.vscode/
+.idea/
+
+# Logs and operating-system files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+Desktop.ini

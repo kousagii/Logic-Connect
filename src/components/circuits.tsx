@@ -1,0 +1,16 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { circuits } from "@/lib/catalog";
+import { evaluateCircuit, type Bit } from "@/lib/logic";
+import { CircuitBoard } from "./circuit-board";
+import { TruthTable } from "./truth-table";
+import { Icon } from "./icons";
+export function Circuits() {
+  const [index, setIndex] = useState(0), [inputs, setInputs] = useState<Record<string, Bit>>({ a: 0, b: 0, c: 0 }), [step, setStep] = useState(0);
+  const circuit = circuits[index];
+  const evaluation = useMemo(() => evaluateCircuit(circuit, inputs), [circuit, inputs]);
+  const active = evaluation.steps[step];
+  function reset() { setInputs({ a: 0, b: 0, c: 0 }); setStep(0); }
+  return <><h1 className="sr-only">Circuits</h1><div className="mobile-circuit-picker"><label htmlFor="circuit-choice">Choose a circuit</label><select id="circuit-choice" value={index} onChange={event => { setIndex(Number(event.target.value)); reset(); }}>{circuits.map((item, i) => <option key={item.id} value={i}>{item.title}</option>)}</select></div><div className="circuit-layout"><nav className="circuit-picker" aria-label="Choose a circuit">{circuits.map((item, i) => <button key={item.id} className={index === i ? "active" : ""} aria-pressed={index === i} onClick={() => { setIndex(i); reset(); }}><Icon name="circuit"/><span><strong>{item.title}</strong><small>{item.nodes.filter(node => node.kind === "gate").length} {item.nodes.filter(node => node.kind === "gate").length === 1 ? "gate" : "gates"}</small></span></button>)}</nav><div className="circuit-workspace"><div className="lesson-heading"><div><h2>{circuit.title}</h2></div><button className="button subtle" onClick={reset}><Icon name="reset" size={16}/>Reset</button></div><p className="circuit-objective">{circuit.description}</p><section className="panel"><div className="panel-heading"><h2>Circuit</h2><span className="mini-label">Change the inputs</span></div><CircuitBoard circuit={circuit} inputs={inputs} onToggle={id => { setInputs(previous => ({ ...previous, [id]: previous[id] === 1 ? 0 : 1 })); setStep(0); }} highlightedId={active?.id}/><div className="trace-controls"><div aria-live="polite"><span className="eyebrow">STEP {step + 1} OF {evaluation.steps.length}</span><p>{active?.explanation}</p></div><div className="trace-buttons"><button className="button secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous</button><button className="button primary" disabled={step === evaluation.steps.length - 1} onClick={() => setStep(step + 1)}>Next step</button></div></div></section><div className="circuit-details"><TruthTable circuit={circuit} inputs={inputs}/><section className="panel signal-summary"><div className="panel-heading"><h2>Gate outputs</h2></div><p className="panel-subtitle">The result from each gate, in order.</p><ol>{evaluation.steps.map((item, i) => <li key={item.id} className={i === step ? "active" : ""}><div><strong>{item.label}</strong><span>{item.explanation}</span></div><b className={"table-bit " + (item.value ? "high" : "")}>{item.value}</b></li>)}</ol><Link href="/challenges" className="button secondary">Try a circuit challenge</Link></section></div></div></div></>;
+}
