@@ -87,7 +87,7 @@ function Editor() {
     try { return runCircuit(doc); } catch { return null; }
   }, [doc, running]);
   const nodes: EditorNode[] = useMemo(() => doc?.nodes.map(component => ({
-    id: component.id, type: "logic", position: component.position, width: 144, height: 116,
+    id: component.id, type: "logic", position: component.position, width: 144, height: 116, measured: { width: 144, height: 116 },
     selected: selectedNodes.includes(component.id), ariaLabel: component.label + " " + (component.kind === "gate" ? component.gate + " gate" : component.kind),
     data: { component, value: component.kind === "input" ? doc.inputs[component.id] : evaluation?.values[component.id] ?? null, running, toggle }
   })) ?? [], [doc, evaluation, running, selectedNodes, toggle]);

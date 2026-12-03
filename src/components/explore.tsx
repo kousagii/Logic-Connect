@@ -6,14 +6,14 @@ import { gateLessons, singleGate } from "@/lib/catalog";
 import { CircuitBoard, GateSymbol } from "./circuit-board";
 import { TruthTable } from "./truth-table";
 import { Icon } from "./icons";
-export function Explore() {
+export function Learn() {
   const [selected, setSelected] = useState<GateType>("AND");
   const [inputs, setInputs] = useState<Record<string, Bit>>({ a: 1, b: 0 });
   const circuit = useMemo(() => singleGate(selected), [selected]);
   const bits = selected === "NOT" ? [inputs.a] : [inputs.a, inputs.b];
   const output = evaluateGate(selected, bits);
   return <>
-    <h1 className="sr-only">Explore</h1>
+    <h1 className="sr-only">Learn</h1>
     <div className="gate-tabs" role="tablist" aria-label="Logic gates">{GATES.map((type, index) => <button key={type} role="tab" id={"tab-" + type} aria-selected={selected === type} aria-controls="gate-lesson" tabIndex={selected === type ? 0 : -1} className={"gate-tab" + (selected === type ? " active" : "")} onClick={() => setSelected(type)} onKeyDown={event => {
       const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
       const next = direction ? (index + direction + GATES.length) % GATES.length : event.key === "Home" ? 0 : event.key === "End" ? GATES.length - 1 : -1;

@@ -12,7 +12,7 @@ export const LogicNode = memo(function LogicNode({ id, data, selected }: NodePro
   return <div className={"pg-node " + node.kind + (selected ? " is-selected" : "") + (data.value === 1 ? " is-high" : "")}>
     <div className="pg-node-label">{node.kind === "input" ? "Input " : ""}{node.label}</div>
     {node.kind === "input" ? <button type="button" className="pg-input nodrag nopan" aria-label={"Input " + node.label + ": " + data.value + ". Toggle input"} aria-pressed={data.value === 1} onClick={() => data.toggle(id)}><b>{data.value}</b><span>{data.value === 1 ? "HIGH" : "LOW"}</span></button>
-      : node.kind === "output" ? <div className="pg-output" aria-live="polite"><b>{data.value ?? "—"}</b><span>{data.running ? data.value === 1 ? "HIGH" : "LOW" : "Not running"}</span></div>
+      : node.kind === "output" ? <div className="pg-output" aria-live="polite"><b>{data.value ?? "—"}</b><span>{data.running ? data.value === null ? "Incomplete" : data.value === 1 ? "HIGH" : "LOW" : "Not running"}</span></div>
       : <svg className="pg-glyph" viewBox="-60 -45 120 90" aria-hidden="true"><GateSymbol type={node.gate} active={data.value === 1}/></svg>}
     {node.kind !== "input" && Array.from({ length: node.kind === "output" ? 1 : ports }, (_, port) =>
       <Handle key={port} type="target" position={Position.Left} id={String(port)} style={{ top: ports === 2 ? 54 + port * 28 : 68 }} aria-label={node.label + " input " + (port + 1)}/>)}

@@ -103,3 +103,11 @@ describe("saved circuit records", () => {
     expect(new Set([circuitLibraryKey(), circuitLibraryKey("user-a"), circuitLibraryKey("user-b"), circuitDraftKey(), circuitDraftKey("user-a")]).size).toBe(5);
   });
 });
+
+for (const gate of ["NOR", "XNOR"] as const) it("round-trips and runs saved " + gate + " circuits", () => {
+  const document = createCircuitDocument(singleGate(gate));
+  const restored = parseCircuitDocument(JSON.parse(JSON.stringify(document)));
+  expect(restored).toEqual(document);
+  expect(playgroundTruthTable(restored).map(row => row.outputs.out)).toEqual(gate === "NOR" ? [1,0,0,0] : [1,0,0,1]);
+});
+

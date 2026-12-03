@@ -1,5 +1,5 @@
 export type Bit = 0 | 1;
-export const GATES = ["AND", "OR", "NOT", "XOR", "NAND"] as const;
+export const GATES = ["AND", "OR", "NOT", "XOR", "NAND", "NOR", "XNOR"] as const;
 export type GateType = typeof GATES[number];
 export interface Position { x: number; y: number }
 export type CircuitNode =
@@ -22,6 +22,8 @@ export function evaluateGate(gate: GateType, inputs: readonly Bit[]): Bit {
     case "NOT": return a === 1 ? 0 : 1;
     case "XOR": return a !== b ? 1 : 0;
     case "NAND": return a === 1 && b === 1 ? 0 : 1;
+    case "NOR": return a === 0 && b === 0 ? 1 : 0;
+    case "XNOR": return a === b ? 1 : 0;
   }
 }
 export function gateExplanation(gate: GateType, inputs: readonly Bit[]): string {
@@ -31,7 +33,9 @@ export function gateExplanation(gate: GateType, inputs: readonly Bit[]): string 
     OR: "OR needs at least one input to be 1, including when both are 1.",
     NOT: "NOT reverses its single input.",
     XOR: "XOR needs its two inputs to be different.",
-    NAND: "NAND reverses AND: only two 1 inputs produce 0."
+    NAND: "NAND reverses AND: only two 1 inputs produce 0.",
+    NOR: "NOR produces 1 only when both inputs are 0.",
+    XNOR: "XNOR produces 1 when its two inputs match."
   }[gate];
   return rule + " With " + inputs.join(" and ") + ", the output is " + result + ".";
 }

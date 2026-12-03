@@ -5,9 +5,9 @@ import { Icon } from "./icons";
 export function GateSymbol({ type, active = false, placeholder = false }: { type: GateType; active?: boolean; placeholder?: boolean }) {
   if (placeholder) return <g><rect className="gate-placeholder" x="-38" y="-32" width="76" height="64" rx="4" strokeWidth="2" strokeDasharray="5 4"/><text x="0" y="9" textAnchor="middle" fontSize="30" className="gate-placeholder-text">?</text></g>;
   return <g className={"gate-shape" + (active ? " active" : "")} strokeWidth="2.5" strokeLinejoin="round">
-    {type === "AND" || type === "NAND" ? <path d="M-34-32H3a32 32 0 0 1 0 64h-37Z"/> : type === "NOT" ? <path d="M-34-32 28 0-34 32Z"/> : <><path d="M-37-32Q8-35 38 0 8 35-37 32-15 0-37-32Z"/>{type === "XOR" && <path d="M-46-32Q-24 0-46 32" fill="none"/>}</>}
-    {(type === "NAND" || type === "NOT") && <circle cx={type === "NOT" ? 36 : 42} cy="0" r="7" fill="var(--white)"/>}
-    <path d={type === "NOT" ? "M-48 0h14M43 0h15" : "M-48-19h15M-48 19h15M" + (type === "NAND" ? "49" : "38") + " 0H58"} fill="none"/>
+    {type === "AND" || type === "NAND" ? <path d="M-34-32H3a32 32 0 0 1 0 64h-37Z"/> : type === "NOT" ? <path d="M-34-32 28 0-34 32Z"/> : <><path d="M-37-32Q8-35 38 0 8 35-37 32-15 0-37-32Z"/>{(type === "XOR" || type === "XNOR") && <path d="M-46-32Q-24 0-46 32" fill="none"/>}</>}
+    {(type === "NAND" || type === "NOT" || type === "NOR" || type === "XNOR") && <circle cx={type === "NOT" ? 36 : 42} cy="0" r="7" fill="var(--white)"/>}
+    <path d={type === "NOT" ? "M-48 0h14M43 0h15" : "M-48-19h15M-48 19h15M" + (["NAND", "NOR", "XNOR"].includes(type) ? "49" : "38") + " 0H58"} fill="none"/>
   </g>;
 }
 const positionStyle = (point: { x: number; y: number }) => ({ left: point.x / 680 * 100 + "%", top: point.y / 340 * 100 + "%" });
@@ -70,7 +70,7 @@ export function CircuitBoard({ circuit, inputs, onToggle, hideOutput = false, hi
         })}
       </svg>
       {circuit.nodes.map(node => node.kind === "input" ? <button key={node.id} type="button" className={"input-switch " + (inputs[node.id] === 1 ? "high" : "")} style={positionStyle(node.position)} aria-label={"Input " + node.label + ": " + inputs[node.id] + (onToggle ? ". Toggle input" : "")} aria-pressed={inputs[node.id] === 1} onClick={() => onToggle?.(node.id)} disabled={!onToggle}><span className="input-name">Input {node.label}</span><span className="switch-track"><span className="switch-thumb"/><b>{inputs[node.id]}</b></span><span className="signal-caption">{inputs[node.id] ? "HIGH" : "LOW"}</span></button>
-        : node.kind === "output" ? <div key={node.id} className={"output-node " + (visibleValue(node) === 1 ? "high" : visibleValue(node) === 0 ? "low" : "unknown")} style={positionStyle(node.position)}><span>Output</span><strong>{visibleValue(node) ?? "?"}</strong><small>{visibleValue(node) === null || visibleValue(node) === undefined ? hideOutput ? "PREDICT" : "UNWIRED" : visibleValue(node) ? "HIGH" : "LOW"}</small></div>
+        : node.kind === "output" ? <div key={node.id} className={"output-node " + (visibleValue(node) === 1 ? "high" : visibleValue(node) === 0 ? "low" : "unknown")} style={positionStyle(node.position)}><span>Output</span><strong>{visibleValue(node) ?? "?"}</strong><small>{visibleValue(node) === null || visibleValue(node) === undefined ? hideOutput ? "HIDDEN" : "UNWIRED" : visibleValue(node) ? "HIGH" : "LOW"}</small></div>
         : <div key={node.id} className="gate-node" style={positionStyle(node.position)}><svg className="gate-node-symbol" viewBox="-60 -45 120 90" aria-hidden="true"><GateSymbol type={node.gate} active={visibleValue(node) === 1} placeholder={hiddenGateIds.includes(node.id)}/>{highlightedId === node.id && <rect x="-58" y="-45" width="126" height="90" rx="4" fill="none" className="gate-highlight" strokeWidth="2" strokeDasharray="5 4"/>}</svg><span className="gate-label">{hiddenGateIds.includes(node.id) ? "Missing gate" : node.gate}</span></div>)}
       {editable && <>
         {sources.map(node => <button type="button" key={"source-" + node.id} className={"port source-port" + (source === node.id ? " selected" : "")} style={portStyle(sourcePoint(node))} title={"Source: " + node.label} aria-label={"Connect from " + node.label} aria-pressed={source === node.id} onClick={() => { setSource(node.id); setStatus(node.label + " selected. Choose a destination input."); }}/>)}
@@ -79,7 +79,7 @@ export function CircuitBoard({ circuit, inputs, onToggle, hideOutput = false, hi
     </div>
     <div id={descriptionId} className={editable ? "board-caption" : "sr-only"}>{editable ? "Connect a source to a destination. You can use the ports or the controls below." : circuit.connections.map(edge => {
       const from = circuit.nodes.find(node => node.id === edge.from)!, to = circuit.nodes.find(node => node.id === edge.to)!;
-      return from.label + " connects to " + (hiddenGateIds.includes(to.id) ? "the missing gate" : to.label) + " input " + (edge.port + 1) + ".";
+      return (hiddenGateIds.includes(from.id) ? "The missing gate" : from.label) + " connects to " + (hiddenGateIds.includes(to.id) ? "the missing gate" : to.label) + " input " + (edge.port + 1) + ".";
     }).join(" ")}</div>
     {editable && <div className="wiring-area"><form className="wiring-controls" onSubmit={event => { event.preventDefault(); if (formSource && formTarget) { const [id, port] = formTarget.split(":"); connect(formSource, id, Number(port)); } }}>
       <label>From<select value={formSource} onChange={event => setFormSource(event.target.value)} required><option value="">Choose source</option>{sources.map(node => <option key={node.id} value={node.id}>{node.label} output</option>)}</select></label>

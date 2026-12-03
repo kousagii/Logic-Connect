@@ -18,7 +18,7 @@ export function Challenges() {
       <div className="filter-tabs" role="group" aria-label="Filter challenges">
         {(["all", "predict", "gate", "connect"] as const).map(kind =>
           <button key={kind} className={filter === kind ? "active" : ""} aria-pressed={filter === kind} onClick={() => setFilter(kind)}>
-            {kind === "all" ? "All challenges" : kind === "predict" ? "Predict output" : kind === "gate" ? "Find the gate" : "Connect nodes"}
+            {kind === "all" ? "All challenges" : kind === "predict" ? "Predict output" : kind === "gate" ? "Find the gate" : "Connect the circuit"}
           </button>
         )}
       </div>

@@ -6,7 +6,7 @@ import "./globals.css";
 import "./playground.css";
 export const metadata: Metadata = {
   title: { default: "Logic Connect — Learn digital logic", template: "%s | Logic Connect" },
-  description: "An interactive playground for digital logic. Explore gates, build and run circuits, and learn through twelve hands-on challenges.",
+  description: "An interactive playground for digital logic. Learn seven logic gates, build and run circuits, and practice with thirty hands-on challenges.",
   applicationName: "Logic Connect"
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

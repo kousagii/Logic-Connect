@@ -7,8 +7,8 @@ import { summarizeProgress } from "@/lib/progress";
 import { useLearning } from "./progress-provider";
 import { BrandMark, Icon, type IconName } from "./icons";
 const destinations: { href: string; label: string; icon: IconName; note?: string }[] = [
-  { href: "/", label: "Explore", icon: "explore" }, { href: "/playground", label: "Playground", icon: "circuit" },
-  { href: "/challenges", label: "Challenges", icon: "challenge", note: "12" }, { href: "/progress", label: "My Progress", icon: "progress" }
+  { href: "/", label: "Learn", icon: "explore" }, { href: "/playground", label: "Playground", icon: "circuit" },
+  { href: "/challenges", label: "Challenges", icon: "challenge", note: String(challenges.length) }, { href: "/progress", label: "My Progress", icon: "progress" }
 ];
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname(), learning = useLearning();
@@ -51,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="sidebar-label">Learning workspace</div><nav>{destinations.map(item => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         return <Link key={item.href} href={item.href} className={"nav-item" + (active ? " active" : "")} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}><Icon name={item.icon}/><span>{item.label}</span>{item.note && <span className="nav-count">{item.note}</span>}</Link>;
-      })}</nav><div className="sidebar-bottom"><div className="sidebar-progress"><div className="sidebar-progress-icon"><Icon name="progress"/></div><strong>Your progress</strong><p>{learning.ready ? completed : 0} of {challenges.length} challenges completed</p><progress value={completed} max={12} aria-label="Overall challenge progress"/><Link href="/progress" onClick={() => setMenuOpen(false)}>View your progress</Link></div></div>
+      })}</nav><div className="sidebar-bottom"><div className="sidebar-progress"><div className="sidebar-progress-icon"><Icon name="progress"/></div><strong>Your progress</strong><p>{learning.ready ? completed : 0} of {challenges.length} challenges completed</p><progress value={completed} max={challenges.length} aria-label="Overall challenge progress"/><Link href="/progress" onClick={() => setMenuOpen(false)}>View your progress</Link></div></div>
     </aside><div className="app-main" inert={mobile && menuOpen}>
       <header className="topbar"><button ref={menuButton} className="menu-button icon-button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? "close" : "menu"}/></button><div className="breadcrumb"><span>Learning workspace</span><span className="breadcrumb-divider">/</span><strong>{current?.label ?? "Your account"}</strong></div><div className="topbar-right"><span className="save-caption">{learning.user ? learning.syncState === "syncing" ? "Saving progress…" : learning.syncState === "synced" ? "Progress synced" : "Saved on this device" : "No account needed"}</span><Link href={learning.user ? "/progress" : learning.configured ? "/sign-in" : "/progress"} className="workspace-pill"><Icon name="user" size={16}/>{learning.user ? "My account" : learning.configured ? "Sign in" : "Guest workspace"}</Link></div></header>
       {learning.storageWarning && <div className="app-notice warning" role="status">Your browser could not save progress. Keep this tab open, or enable site storage before leaving.</div>}
