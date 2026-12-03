@@ -7,7 +7,7 @@ import { summarizeProgress } from "@/lib/progress";
 import { useLearning } from "./progress-provider";
 import { BrandMark, Icon, type IconName } from "./icons";
 const destinations: { href: string; label: string; icon: IconName; note?: string }[] = [
-  { href: "/", label: "Explore", icon: "explore" }, { href: "/circuits", label: "Circuits", icon: "circuit" },
+  { href: "/", label: "Explore", icon: "explore" }, { href: "/playground", label: "Playground", icon: "circuit" },
   { href: "/challenges", label: "Challenges", icon: "challenge", note: "12" }, { href: "/progress", label: "My Progress", icon: "progress" }
 ];
 export function Shell({ children }: { children: ReactNode }) {

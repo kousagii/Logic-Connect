@@ -39,3 +39,44 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Supabase local state, database exports, and private seed data
+/.supabase/
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.cache/
+/supabase/.volumes/
+/supabase/volumes/
+/supabase/backups/
+/supabase/dumps/
+/supabase/seed.local.sql
+/supabase/seed.private.sql
+*.dump
+*.backup
+
+# Private credentials, secret files, and signing keys
+.secrets/
+secrets/
+.credentials/
+credentials/
+.ssh/
+.aws/
+.gnupg/
+.netrc
+.npmrc.local
+*.secret
+*.secrets.json
+credentials.json
+service-account*.json
+*-service-account.json
+service-role*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# Keep Supabase application code and SQL migrations in source control.
